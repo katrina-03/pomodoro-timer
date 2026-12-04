@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Timer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #1f2937;
+      padding: 2.5rem;
+      border-radius: 16px;
+      text-align: center;
+      width: 320px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+    .modes button {
+      background: #374151;
+      color: #e5e7eb;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0 0.25rem;
+      font-weight: 600;
+    }
+    .modes button.active {
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .timer {
+      font-size: 4rem;
+      font-weight: 700;
+      margin: 1.75rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .controls button {
+      background: #10b981;
+      color: #06281e;
+      border: none;
+      padding: 0.7rem 1.3rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 0 0.3rem;
+    }
+    .controls button.reset {
+      background: #4b5563;
+      color: #f9fafb;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="modes">
+      <button id="focusBtn" class="active" onclick="setMode('focus')">Focus</button>
+      <button id="breakBtn" onclick="setMode('break')">Break</button>
+    </div>
+    <div id="timer" class="timer">25:00</div>
+    <div class="controls">
+      <button id="startBtn" onclick="toggleTimer()">Start</button>
+      <button class="reset" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const DURATIONS = { focus: 25 * 60, break: 5 * 60 };
+    let currentMode = "focus";
+    let timeLeft = DURATIONS.focus;
+    let intervalId = null;
+
+    const timerEl = document.getElementById("timer");
+    const startBtn = document.getElementById("startBtn");
+    const focusBtn = document.getElementById("focusBtn");
+    const breakBtn = document.getElementById("breakBtn");
+
+    function render() {
+      const mins = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+      const secs = String(timeLeft % 60).padStart(2, "0");
+      timerEl.textContent = `${mins}:${secs}`;
+      document.title = `${mins}:${secs} — ${currentMode === "focus" ? "Focus" : "Break"}`;
+    }
+
+    function setMode(mode) {
+      clearInterval(intervalId);
+      intervalId = null;
+      startBtn.textContent = "Start";
+      currentMode = mode;
+      timeLeft = DURATIONS[mode];
+      focusBtn.classList.toggle("active", mode === "focus");
+      breakBtn.classList.toggle("active", mode === "break");
+      render();
+    }
+
+    function toggleTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        startBtn.textContent = "Start";
+      } else {
+        startBtn.textContent = "Pause";
+        intervalId = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            render();
+          } else {
+            clearInterval(intervalId);
+            intervalId = null;
+            startBtn.textContent = "Start";
+            alert(currentMode === "focus" ? "Focus session done! Take a break." : "Break's over! Ready to focus?");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      setMode(currentMode);
+    }
+
+    render();
+  </script>
+</body>
+</html>
